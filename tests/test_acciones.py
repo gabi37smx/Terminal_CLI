@@ -35,6 +35,7 @@ def test_mover_solo_lo_que_cumple_el_filtro(descargas, tmp_path):
     assert (descargas / "apuntes de redes.docx").exists() and (descargas / "FOTO1.JPG").exists()
 
 
+@pytest.mark.sin_perdidas
 def test_nunca_sobrescribe(descargas, tmp_path):
     destino = tmp_path / "PDF"
     destino.mkdir()
@@ -52,6 +53,7 @@ def test_renombrar_con_plantilla(descargas, tmp_path):
     assert not (descargas / "FOTO1.JPG").exists() and not (descargas / "cumpleaños 2.png").exists()
 
 
+@pytest.mark.sin_perdidas
 def test_mover_no_sobrescribe_y_es_idempotente(tmp_path):
     orig, dest = tmp_path / "o", tmp_path / "d"
     orig.mkdir(); dest.mkdir()
@@ -99,6 +101,7 @@ def test_destino_con_virgulilla_o_completo_sigue_fijo(tmp_path, destino):
     assert r[0].destino == fija / "a.zip"
 
 
+@pytest.mark.simular
 def test_simular_no_toca_nada_ni_crea_carpetas(tmp_path):
     orig = tmp_path / "o"; orig.mkdir()
     (orig / "a.pdf").write_text("x")
@@ -110,6 +113,7 @@ def test_simular_no_toca_nada_ni_crea_carpetas(tmp_path):
     assert not (tmp_path / "NoExiste").exists()
 
 
+@pytest.mark.simular
 def test_simulacion_detecta_colision_entre_ficheros_nuevos(tmp_path):
     orig = tmp_path / "o"; orig.mkdir()
     for n in ("a.jpg", "b.jpg"):
@@ -271,6 +275,7 @@ def test_fabrica_no_usa_if_por_tipo():
     assert {"mover", "copiar", "renombrar", "borrar", "ordenar", "convertir"} <= set(Accion._registro)
 
 
+@pytest.mark.sin_perdidas
 def test_cli_borrar_pide_confirmacion(tmp_path):
     (tmp_path / "v.tmp").write_text("x")
     os.utime(tmp_path / "v.tmp", (1_600_000_000, 1_600_000_000))
@@ -287,6 +292,7 @@ def test_cli_borrar_pide_confirmacion(tmp_path):
     assert r.exit_code == 0 and not (tmp_path / "v.tmp").exists()
 
 
+@pytest.mark.sin_traza
 def test_cli_errores_sin_traza(tmp_path):
     cfg = tmp_path / "a.json"
     cfg.write_text(json.dumps({"version": 1, "acciones": [

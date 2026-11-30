@@ -1,4 +1,4 @@
-"""Grupo «Ficheros» de la ayuda: listar, validar, acciones, ejecutar y configurar: las acciones de acciones.json.
+"""Grupo «Ficheros» de la ayuda: configurar, listar, validar, acciones y ejecutar: las acciones de acciones.json.
 
 cli.py lo une a la app principal con app.add_typer(grupo): los comandos se siguen
 llamando igual (mochila COMANDO), sin prefijo de grupo.

@@ -125,6 +125,7 @@ def test_resumir_escribe_el_md_con_lo_que_dice_el_modelo(tmp_path, modelo_falso)
     assert usuario.startswith("Resume en 5 viñetas") and "<documento>\npwd, ls y cd\n</documento>" in usuario
 
 
+@pytest.mark.simular
 def test_simular_no_pregunta_al_modelo_ni_crea_carpetas(tmp_path, modelo_falso):
     (tmp_path / "tema.txt").write_text("x" * 400, encoding="utf-8")
     falso = modelo_falso("no debería llamarse")
@@ -205,6 +206,7 @@ def test_inyeccion_de_prompt_no_saca_el_fichero_de_su_carpeta(tmp_path, modelo_f
     assert sorted(p.name for p in tmp_path.iterdir()) == ["Escaneos"]
 
 
+@pytest.mark.sin_perdidas
 def test_renombrar_ia_nunca_sobrescribe_y_salta_si_no_hay_nombre(tmp_path, modelo_falso):
     for nombre in ("scan1.txt", "scan2.txt", "scan3.txt"):
         (tmp_path / nombre).write_text(f"texto de {nombre}", encoding="utf-8")
@@ -245,6 +247,7 @@ def test_clasificar_manda_tambien_el_nombre_del_fichero_dentro_del_documento(tmp
 
 
 # ---------- si se cae la red a mitad ----------
+@pytest.mark.sin_ia
 def test_si_la_ia_se_cae_a_mitad_lo_hecho_queda_y_el_resto_no_se_toca(tmp_path, modelo_falso, sin_red):
     for nombre in ("a.txt", "b.txt", "c.txt"):
         (tmp_path / nombre).write_text(nombre, encoding="utf-8")
@@ -369,6 +372,7 @@ def test_sin_clave_o_sin_certificado(monkeypatch, tmp_path):
         ProveedorCentro.desde_entorno()
 
 
+@pytest.mark.sin_ia
 def test_la_clave_nunca_se_imprime():
     p = ProveedorCentro("https://servidor/v1", "sk-secreta-de-prueba")
     assert "sk-secreta-de-prueba" not in repr(p) and "definida" in repr(p)
@@ -396,6 +400,7 @@ def test_accion_con_ia_sin_clave_sale_con_4_y_avisa(tmp_path):
     assert "Las acciones sin IA siguen funcionando" in salida and "Traceback" not in salida
 
 
+@pytest.mark.sin_ia
 def test_sin_clave_simular_y_las_acciones_sin_ia_siguen(tmp_path):
     cfg = config_ia(tmp_path)
     r = run.invoke(app, ["--config", cfg, "ejecutar", "resumir-tema", str(tmp_path / "Apuntes"), "--simular"])

@@ -21,6 +21,19 @@ Las mejoras que propuso la corrección del profesor (nota 9,90), sin cambiar nad
   `seguridad`, `proyectos`, `datos` y `web`, más `comun` y `textos`), unidos con `app.add_typer` sin
   nombre: todos se siguen llamando igual. La ayuda de los 22 comandos sale idéntica (comparada con
   `diff`) y `tests/test_estructura.py` vigila que no vuelva a crecer.
+- **Pruebas clave marcadas** (mejora 2): cinco marcas, una por garantía (`simular`, `config_rota`,
+  `sin_ia`, `sin_perdidas` y `sin_traza`), y `clave` para todas (`uv run pytest -m clave`). El README
+  dice qué asegura cada grupo y qué prueba lo enseña mejor; `--strict-markers` no deja escribir mal una.
+- **Cobertura en GitHub Actions** (siguiente paso de la corrección): se mide en cada push en los tres
+  sistemas, la tabla sale en el resumen de la ejecución y el CI falla si baja del 90 %. Las pruebas
+  clave van en un paso aparte, antes de las demás.
+
+### Arreglado
+
+- **La prueba de `scan-secrets` que se colgaba en el Windows de GitHub** (26-nov y 30-nov, las dos en
+  `test_historial_tampoco_lee_pdfs`). El `timeout=60` no servía: el `git.exe` de Git for Windows lanza
+  otro `git.exe` y solo se mataba el primero. Ahora el `git` de esas pruebas usa `ia.ejecutar`, que mata
+  el árbol entero, y si se cuelga lo repite una vez.
 
 ## [1.3.1] - 2026-11-26
 

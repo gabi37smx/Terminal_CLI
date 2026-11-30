@@ -91,7 +91,8 @@ demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov
 - GitHub Actions en Ubuntu, Windows y macOS en cada push y PR:
   [.github/workflows/pruebas.yml](../.github/workflows/pruebas.yml) (explicado línea a línea). Pestaña
   **Actions** del repo: en verde.
-- Cobertura: `uv run pytest --cov=tareas` → **93 %** del código (`cli.py`, 92 %), medida el 24-nov.
+- Cobertura: `uv run pytest --cov` → **93 %** del código (medida el 30-nov). GitHub Actions la mide en cada push y falla si baja del 90 % (README, «Cobertura»).
+- Pruebas clave: 5 marcas, una por garantía (`uv run pytest -m clave`, 63 pruebas); qué asegura cada grupo, en el README («Pruebas clave»).
 
 ### Diseño en clases y módulos (10)
 

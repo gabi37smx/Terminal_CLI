@@ -1,6 +1,6 @@
 """Los comandos de mochila, un módulo por cada grupo de la ayuda (los que enseña «mochila» a secas).
 
-  ficheros.py   listar, validar, acciones, ejecutar, configurar
+  ficheros.py   configurar, listar, validar, acciones, ejecutar
   ia.py         configurar-ia, comprobar-ia
   almacen.py    crear-almacen, status, sync
   seguridad.py  scan-secrets, instalar-hook

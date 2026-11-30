@@ -38,6 +38,7 @@ def test_acepta_bom_de_powershell(tmp_path):
     assert config.cargar(ruta)
 
 
+@pytest.mark.config_rota
 def test_json_roto_dice_linea_y_columna(tmp_path):
     with pytest.raises(ConfigError, match=r"línea \d+, columna \d+"):
         config.cargar(escribir(tmp_path, '{"version": 1, "acciones": [],}'))
@@ -48,6 +49,7 @@ def test_fichero_inexistente(tmp_path):
         config.buscar(tmp_path / "nada.json")
 
 
+@pytest.mark.config_rota
 @pytest.mark.parametrize("datos, campo", [
     (con_accion(tipo="mober"), "tipo"),
     (con_accion(destino=""), "destino"),
@@ -102,6 +104,7 @@ def test_almacen_mal(tmp_path):
         config.cargar(escribir(tmp_path, {**BASE, "almacen": {"sitio": "x"}}))
 
 
+@pytest.mark.config_rota
 def test_cli_validar_sale_con_3_sin_traza(tmp_path):
     ruta = escribir(tmp_path, '{"version": 1,}')
     r = CliRunner().invoke(app, ["--config", str(ruta), "validar"])

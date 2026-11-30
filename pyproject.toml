@@ -29,3 +29,25 @@ dev = [
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
 ]
+
+# ---------- pruebas ----------
+[tool.pytest.ini_options]
+# Una marca mal escrita (@pytest.mark.simualr) es un error, no una marca nueva en silencio
+addopts = "--strict-markers"
+# Las pruebas clave: una marca por garantía. Qué asegura cada grupo, en el README («Pruebas clave»).
+# conftest.py pone además «clave» a todas: uv run pytest -m clave
+markers = [
+    "clave: las pruebas esenciales (cualquiera de las cinco marcas de abajo)",
+    "simular: --simular no toca nada y enseña lo mismo que luego hace",
+    "config_rota: un acciones.json mal escrito sale con 3 y dice dónde, sin traza y sin tocar nada",
+    "sin_ia: sin clave o sin red sale con 4, lo explica y lo que no usa IA sigue",
+    "sin_perdidas: nunca se pisa ni se pierde un fichero, y nada se borra sin preguntar",
+    "sin_traza: cada error previsible tiene su mensaje y su código de salida, sin traza",
+]
+
+[tool.coverage.run]
+source = ["tareas"]
+
+[tool.coverage.report]
+# Si la cobertura baja de aquí, el CI falla (la medida está en el README, «Cobertura»)
+fail_under = 90
