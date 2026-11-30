@@ -8,6 +8,15 @@ romper nada y 2.0.0 rompería algo (por ejemplo, el esquema de `acciones.json`).
 
 ## [Sin publicar]
 
+Las mejoras que propuso la corrección del profesor (nota 9,90), sin cambiar nada de lo que ve el usuario.
+
+### Cambiado
+
+- **Los códigos de salida son constantes de `errores.py`** (`SALIDA_BIEN`, `SALIDA_FALLO`,
+  `SALIDA_USO`, `SALIDA_CONFIG`, `SALIDA_SIN_IA`) y ningún comando usa ya un número suelto. La tabla
+  de `docs/comandos.md` lleva la constante y un ejemplo de cada código, y `tests/test_codigos_salida.py`
+  comprueba que la tabla y el código dicen lo mismo.
+
 ## [1.3.1] - 2026-11-26
 
 Lo que salió al intentar romperlo antes que el profe: el `destino` de `mover-zips` se salía de la carpeta.
