@@ -1,11 +1,11 @@
 # Punto actual del proyecto
 
-**Fecha:** 2026-11-26 · **Versión publicada:** 1.3.1 (`v1.3.1`) · **Entrega:** viernes 27-nov-2026
-(grupo presencial, con defensa de 5 minutos).
+**Fecha:** 2026-11-30 · **Versión publicada:** 1.3.2 (`v1.3.2`) · **Entrega:** 27-nov-2026, corregida el 30-nov
+con un **9,90**; la 1.3.2 trae las mejoras que propuso la corrección (ver más abajo).
 **Proyecto:** comando `mochila` (también `tareas`), paquete `tareas`, carpeta `Terminal_CLI`.
 **Repo:** https://github.com/gabi37smx/Terminal_CLI · **Para quien corrige:** [docs/entrega.md](docs/entrega.md)
 (cada punto de la rúbrica con el fichero o la orden que lo demuestra).
-**Pruebas:** `uv run pytest -q` → **718 passed, 1 skipped** (26-nov, 1.3.1), y en verde en GitHub Actions
+**Pruebas:** `uv run pytest -q` → **726 passed, 1 skipped** (30-nov, 1.3.2), cobertura del 93 %, y en verde en GitHub Actions
 con Ubuntu, Windows y macOS.
 **Historial:** más de 190 commits y 60 PR; todas, por versión y con sus issues, en
 [docs/historial-pr.md](docs/historial-pr.md). Qué trae cada versión: [CHANGELOG.md](CHANGELOG.md).
@@ -112,8 +112,12 @@ Idea mía: que, como `adduser` en Linux, al instalar pregunte qué estudias, par
   Windows 10 y su cuenta de GitHub, lo instaló, creó su almacén y probó acciones con y sin IA y los
   códigos de salida. Abrió él sus issues (#69, #70 y #71): arreglados con prueba y «Closes #N»
   y publicados en la **1.2.2**. Detalle en `docs/prompts.md` (entrada del 25 y 26-nov).
-- [ ] Ensayar la defensa: instalar desde cero, una acción con IA y otra sin red, y las 6 preguntas
-  (dónde está cada respuesta: final de [docs/entrega.md](docs/entrega.md)).
+- [x] **Las mejoras de la corrección (30-nov, 1.3.2):** códigos de salida como constantes con su tabla
+  probada (#81); `cli.py` (2122 líneas) partido en `src/tareas/comandos/`, un módulo por grupo, sin
+  cambiar ningún comando (#82, ADR-0008); cinco marcas de pruebas clave (`uv run pytest -m clave`) y
+  cobertura en GitHub Actions con mínimo del 90 % (#83).
+- [ ] Ensayar la exposición: explicar las aserciones de las pruebas clave (simular = real, JSON roto,
+  IA sin clave) y la demo (dónde está cada respuesta: final de [docs/entrega.md](docs/entrega.md)).
 
 Lo que faltaba en las versiones antiguas de este fichero (clase, release 1.0 y 1.1, `[COMPLETAR]` de
 las sesiones 1 a 3) ya está hecho: se puede ver con `git log -p punto_actual.md`.

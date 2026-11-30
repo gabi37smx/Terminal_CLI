@@ -8,6 +8,8 @@ romper nada y 2.0.0 rompería algo (por ejemplo, el esquema de `acciones.json`).
 
 ## [Sin publicar]
 
+## [1.3.2] - 2026-11-30
+
 Las mejoras que propuso la corrección del profesor (nota 9,90), sin cambiar nada de lo que ve el usuario.
 
 ### Cambiado
@@ -428,7 +430,8 @@ Primera versión estable: lo de las semanas 1 a 4 del proyecto de 1º DAM.
   - El documento va entre `<documento>` para frenar la inyección de prompt.
 - `comprobar-ia` nunca enseña la clave (solo dice «clave: definida»), y OpenCode no puede leer `*.env`.
 
-[Sin publicar]: https://github.com/gabi37smx/Terminal_CLI/compare/v1.3.1...HEAD
+[Sin publicar]: https://github.com/gabi37smx/Terminal_CLI/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/gabi37smx/Terminal_CLI/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/gabi37smx/Terminal_CLI/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/gabi37smx/Terminal_CLI/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/gabi37smx/Terminal_CLI/compare/v1.2.1...v1.2.2
