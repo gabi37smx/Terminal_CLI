@@ -92,3 +92,14 @@ def escribir_config(tmp_path):
         ruta.write_text(texto, encoding="utf-8")
         return ruta
     return escribir
+
+
+MARCAS_CLAVE = {"simular", "config_rota", "sin_ia", "sin_perdidas", "sin_traza"}
+
+
+@pytest.hookimpl(tryfirst=True)  # antes de que pytest aplique el filtro -m, sea cual sea el orden de los plugins
+def pytest_collection_modifyitems(items):
+    """Toda prueba con una de las cinco marcas de garantía es también «clave» (uv run pytest -m clave)."""
+    for item in items:
+        if MARCAS_CLAVE & {m.name for m in item.iter_markers()}:
+            item.add_marker(pytest.mark.clave)

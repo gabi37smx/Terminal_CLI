@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tareas import escanear
+from tareas import escanear, ia
 from tareas.cli import app
 from tareas.errores import TareasError
 
@@ -32,9 +32,23 @@ def identidad(monkeypatch):
 
 
 def git(carpeta: Path, *args):
-    # Sin teclado y con límite: el 26-nov un git de esta prueba se quedó colgado en el Windows de GitHub
-    subprocess.run(["git", "-C", str(carpeta), *args], check=True, capture_output=True, encoding="utf-8",
-                   stdin=subprocess.DEVNULL, timeout=60)
+    """git sin teclado, con límite y, si se cuelga, matando también a sus hijos y probando otra vez.
+
+    En el Windows de GitHub un git de estas pruebas se ha colgado dos veces (26-nov y 30-nov, las dos en
+    test_historial_tampoco_lee_pdfs). El límite de subprocess.run(timeout=60) no bastó: el git.exe de
+    Git for Windows lanza otro git.exe, y solo se mataba el primero; el segundo seguía con la salida
+    abierta y la prueba esperaba hasta los 15 min del CI. ia.ejecutar mata el árbol entero (lo mismo
+    que pasaba con opencode el 25-nov). Es un fallo del equipo de GitHub, no de mochila: se repite una vez.
+    """
+    for _ in range(2):
+        try:
+            resultado = ia.ejecutar(["git", "-C", str(carpeta), *args], segundos=60)
+        except subprocess.TimeoutExpired:
+            (Path(carpeta) / ".git" / "index.lock").unlink(missing_ok=True)  # lo deja el git a medias
+            continue
+        assert resultado.returncode == 0, resultado.stderr.decode(errors="replace")
+        return
+    pytest.fail(f"git {' '.join(args)} se ha colgado dos veces seguidas (60 s cada una)")
 
 
 def escribir(ruta: Path, texto: str):
@@ -44,8 +58,7 @@ def escribir(ruta: Path, texto: str):
 
 @pytest.fixture
 def repo(tmp_path):
-    subprocess.run(["git", "init", "-b", "main", str(tmp_path)], check=True, capture_output=True,
-                   stdin=subprocess.DEVNULL, timeout=60)
+    git(tmp_path, "init", "-b", "main")
     escribir(tmp_path / ".gitignore", ".env\n")
     escribir(tmp_path / "README.md", "limpio")
     git(tmp_path, "add", "-A"); git(tmp_path, "commit", "-m", "inicial")

@@ -70,6 +70,7 @@ def arbol(carpeta: Path) -> set:
     return {(p.relative_to(carpeta).as_posix(), p.stat().st_size) for p in carpeta.rglob("*")}
 
 
+@pytest.mark.simular
 @pytest.mark.parametrize("tipo, campos, mueve", CASOS, ids=[c[0] for c in CASOS])
 def test_lo_que_simula_es_lo_que_hace(tmp_path, tipo, campos, mueve):
     base_sim, base_real = tmp_path / "simulado", tmp_path / "real"

@@ -121,28 +121,33 @@ def test_la_ayuda_dice_que_tareas_es_el_mismo_programa_y_el_tab_sin_clonar():  #
 
 
 # ---------- Un código de salida por prueba (Sesión 4, paso 5) ----------
+@pytest.mark.sin_traza
 def test_codigo_0_la_ayuda_funciona():
     r = runner.invoke(app, ["--help"])
     assert r.exit_code == 0 and "mochila ejecutar" in r.output
 
 
+@pytest.mark.sin_traza
 def test_codigo_1_accion_que_no_existe(escribir_config, tmp_path):
     cfg = escribir_config([{"nombre": "mover-pdf", "descripcion": "d", "tipo": "mover", "destino": "PDF"}])
     r = runner.invoke(app, ["--config", str(cfg), "ejecutar", "no-existe", str(tmp_path)])
     assert r.exit_code == 1 and "no-existe" in r.output and "Traceback" not in r.output
 
 
+@pytest.mark.sin_traza
 def test_codigo_2_opcion_que_no_existe():
     r = runner.invoke(app, ["listar", "--niveles"])
     assert r.exit_code == 2 and "No existe la opción --niveles" in " ".join(r.output.split())
 
 
+@pytest.mark.config_rota
 def test_codigo_3_json_roto_sin_traza(escribir_config):
     cfg = escribir_config('{"version": 1,\n  "acciones": [}')
     r = runner.invoke(app, ["--config", str(cfg), "validar"])
     assert r.exit_code == 3 and "línea" in r.output and "Traceback" not in r.output
 
 
+@pytest.mark.sin_ia
 def test_codigo_4_ia_sin_clave_y_las_demas_siguen(escribir_config, tmp_path):
     (tmp_path / "Apuntes").mkdir()
     (tmp_path / "Apuntes" / "tema1.txt").write_text("La CPU y la memoria", encoding="utf-8")
@@ -164,6 +169,7 @@ def _ayuda_que_falla(monkeypatch, error, salida_cerrada):
     return cli.app
 
 
+@pytest.mark.sin_traza
 def test_si_quien_lee_la_salida_se_va_no_hay_traza(monkeypatch):
     app_ = _ayuda_que_falla(monkeypatch, OSError(22, "Invalid argument"), salida_cerrada=True)
     with pytest.raises(SystemExit) as e:

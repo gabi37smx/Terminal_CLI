@@ -65,6 +65,7 @@ def test_una_secuencia_bien_escrita_es_valida():
     assert datos["acciones"][-1]["pasos"] == ["limpiar", "renombrar-capturas", "guardar-capturas"]
 
 
+@pytest.mark.config_rota
 @pytest.mark.parametrize("cambio, campo, mensaje", [
     ({"pasos": None}, "pasos", "es obligatorio"),
     ({"pasos": "limpiar"}, "pasos", "lista de nombres"),
@@ -107,6 +108,7 @@ def test_cada_paso_trabaja_con_lo_que_dejo_el_anterior(carpeta):
     assert [r.estado for r in resultados] == ["hecho"] * 5  # 1 borrado + 2 renombrados + 2 movidos
 
 
+@pytest.mark.simular
 def test_simular_una_secuencia_no_toca_nada(carpeta):
     antes = nombres(carpeta)
     resultados = Motor([BORRAR, RENOMBRAR, MOVER, SECUENCIA]).ejecutar("repasar", carpeta, simular=True)
@@ -150,6 +152,7 @@ def test_si_dices_que_no_a_un_paso_no_sigue_con_los_demas(escribir_config, carpe
     assert nombres(carpeta) == ["Captura 1.png", "Captura 2.png", "apuntes.pdf", "viejo.tmp"]
 
 
+@pytest.mark.sin_perdidas
 def test_si_un_paso_falla_los_siguientes_no_se_ejecutan(escribir_config, carpeta, tmp_path):
     # Sin CARPETA, cada paso usa su «origen»: el del 2.º paso no existe
     roto = {**RENOMBRAR, "origen": str(tmp_path / "no-existe")}
@@ -168,6 +171,7 @@ def test_el_origen_de_la_secuencia_vale_para_todos_los_pasos(escribir_config, ca
     assert (carpeta / "capturas" / "captura_001.png").is_file()
 
 
+@pytest.mark.sin_ia
 def test_sin_ia_una_secuencia_con_un_paso_de_ia_no_empieza(escribir_config, carpeta):
     # Mejor no empezar que dejarlo a medias: sin modelo elegido, sale con 4 antes del primer paso
     resumir = {"nombre": "resumir", "descripcion": "d", "tipo": "resumir", "filtro": {"extensiones": [".pdf"]}}

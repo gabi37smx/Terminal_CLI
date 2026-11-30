@@ -562,9 +562,36 @@ Para tu web: `mochila test-links` encuentra enlaces, imágenes y anclas rotas (t
 
 ```bash
 uv run pytest -v               # config, acciones, motor, IA, sync, ayuda, scan-secrets, test-links, check-headers, hook, doctor, pendientes, entregar, inventario, duplicados y readme
-uv run pytest --cov=tareas     # lo mismo, diciendo qué porcentaje del código pasa por las pruebas (93 %)
+uv run pytest -m clave         # solo las pruebas clave (abajo, qué garantiza cada grupo): unos 20 s
+uv run pytest --cov            # todas, diciendo qué porcentaje del código pasa por las pruebas (abajo, «Cobertura»)
 bash scripts/revisar.sh        # antes de un commit: el agente revisor de OpenCode mira lo que tienes con «git add»
 ```
+
+### Pruebas clave: qué garantiza cada grupo
+
+Son más de 700 pruebas; estas son las que no pueden fallar nunca. Cada grupo tiene su marca
+(`@pytest.mark.simular`...) y todas llevan además la marca `clave`, que les pone `tests/conftest.py`.
+Se lanzan con `uv run pytest -m MARCA`, y en GitHub Actions salen en un paso aparte («Pruebas clave»)
+antes de las demás.
+
+| Marca | Qué garantiza | La prueba que mejor lo enseña |
+|---|---|---|
+| `simular` | `--simular` no toca nada y enseña lo mismo que luego hace de verdad | `test_lo_que_simula_es_lo_que_hace` ([test_simular_igual_que_real.py](tests/test_simular_igual_que_real.py)): cada tipo sin IA sobre dos carpetas iguales, una simulada y otra de verdad; mismos ficheros, mismos destinos, y la simulada intacta |
+| `config_rota` | Un `acciones.json` mal escrito sale con 3 y dice dónde (línea y columna, o acción y campo), sin traza y antes de tocar ningún fichero | `test_json_roto_dice_linea_y_columna` ([test_config.py](tests/test_config.py)) y `test_casos_feos_dicen_accion_y_campo` (26 casos feos) |
+| `sin_ia` | Sin clave o sin red sale con 4, lo explica y lo que no usa IA sigue funcionando; si la red se cae a mitad, lo hecho se queda y el resto no se toca | `test_codigo_4_ia_sin_clave_y_las_demas_siguen` ([test_cli.py](tests/test_cli.py)) y `test_si_la_ia_se_cae_a_mitad_lo_hecho_queda_y_el_resto_no_se_toca` ([test_ia.py](tests/test_ia.py)) |
+| `sin_perdidas` | Nunca se pisa ni se pierde un fichero (si el destino existe, «factura (1).pdf»), nada se borra sin preguntar, y si un paso de una secuencia falla, los siguientes no se ejecutan | `test_nunca_sobrescribe` y `test_cli_borrar_pide_confirmacion` ([test_acciones.py](tests/test_acciones.py)) |
+| `sin_traza` | Cada error previsible tiene un mensaje en español y su código de salida (0 a 4), nunca una traza de Python, y la tabla de códigos de `docs/comandos.md` dice lo mismo que el código | `test_codigo_0_…` a `test_codigo_2_…` ([test_cli.py](tests/test_cli.py)) y [test_codigos_salida.py](tests/test_codigos_salida.py) |
+
+`--strict-markers` (en `pyproject.toml`) hace que una marca mal escrita sea un error y no una marca
+nueva que nadie lanza.
+
+### Cobertura
+
+`uv run pytest --cov` → **93 %** del código de `src/tareas` pasa por las pruebas (medida el
+30-nov-2026 en Windows, con 726 pruebas). GitHub Actions la mide en cada push en los tres
+sistemas y deja la tabla por fichero en el resumen de cada ejecución (pestaña **Actions** → la
+ejecución → **Summary**). Si baja del **90 %** (`fail_under` en `pyproject.toml`), el CI falla: el
+número de aquí no puede quedarse viejo sin que se note.
 
 Ejecútalo desde la raíz del repositorio. Los tests de red usan un servidor local de mentira: no necesitan internet.
 Las acciones con IA se prueban con un `ProveedorFalso` (`tests/conftest.py`): ninguna prueba llama

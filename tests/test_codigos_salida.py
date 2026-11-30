@@ -7,6 +7,7 @@ esté al día: así la tabla nunca se queda vieja.
 import re
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from tareas import errores
@@ -23,6 +24,7 @@ def _filas_de_la_tabla() -> dict[int, str]:
     return {int(codigo): constante for codigo, constante in re.findall(r"^\| `(\d)` \| `(\w+)` \|", seccion, re.M)}
 
 
+@pytest.mark.sin_traza
 def test_la_tabla_de_la_documentacion_dice_lo_mismo_que_el_codigo():
     assert _filas_de_la_tabla() == errores.CODIGOS_SALIDA
 
