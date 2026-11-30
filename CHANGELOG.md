@@ -16,6 +16,11 @@ Las mejoras que propuso la corrección del profesor (nota 9,90), sin cambiar nad
   `SALIDA_USO`, `SALIDA_CONFIG`, `SALIDA_SIN_IA`) y ningún comando usa ya un número suelto. La tabla
   de `docs/comandos.md` lleva la constante y un ejemplo de cada código, y `tests/test_codigos_salida.py`
   comprueba que la tabla y el código dicen lo mismo.
+- **`cli.py` partido en un módulo por grupo de comandos** (ADR-0008). Tenía 2122 líneas; ahora es el
+  punto de entrada (377) y los comandos están en `src/tareas/comandos/` (`ficheros`, `ia`, `almacen`,
+  `seguridad`, `proyectos`, `datos` y `web`, más `comun` y `textos`), unidos con `app.add_typer` sin
+  nombre: todos se siguen llamando igual. La ayuda de los 22 comandos sale idéntica (comparada con
+  `diff`) y `tests/test_estructura.py` vigila que no vuelva a crecer.
 
 ## [1.3.1] - 2026-11-26
 

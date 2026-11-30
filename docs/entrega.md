@@ -95,7 +95,10 @@ demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov
 
 ### Diseño en clases y módulos (10)
 
-- Interfaz: [cli.py](../src/tareas/cli.py) (Typer: solo recoge opciones, llama al motor y pinta).
+- Interfaz: [cli.py](../src/tareas/cli.py) (punto de entrada: arranque, ayuda, `version` y `help`) y
+  [comandos/](../src/tareas/comandos/), un módulo por grupo de la ayuda que solo recoge opciones, llama al
+  motor y pinta. Antes era un solo `cli.py` de 2122 líneas; se partió sin cambiar ningún comando
+  ([ADR-0008](adr/0008-cli-por-grupos.md)).
 - Motor: [motor.py](../src/tareas/motor.py) (busca los ficheros, aplica el filtro y llama a la acción).
 - Acciones: [acciones.py](../src/tareas/acciones.py), una clase base `Accion` con una subclase por tipo
   (`Mover`, `Copiar`, `Renombrar`, `Borrar`, `Ordenar`, `Convertir`) y `AccionIA` para las de IA
@@ -124,7 +127,7 @@ demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov
   de verdad (25 y 26-nov): un amigo, en su portátil con Windows 10 y **con su cuenta de GitHub**, abrió
   él sus issues (#69, #70 y #71), arreglados y publicados en la 1.2.2. Qué probó y con qué
   resultado: [prompts.md](prompts.md) (entrada del 25 y 26-nov).
-- ADR: [0001](adr/0001-configuracion-externa.md) a [0007](adr/0007-acciones-combinables.md). La spec: [spec.md](spec.md).
+- ADR: [0001](adr/0001-configuracion-externa.md) a [0008](adr/0008-cli-por-grupos.md). La spec: [spec.md](spec.md).
 
 ## Las preguntas de la defensa: dónde está la respuesta
 
