@@ -290,10 +290,15 @@ Luego: `uv run mochila ejecutar limpiar`.
 
 ## 10. Códigos de salida
 
-| Código | Significado |
-|---|---|
-| `0` | Todo bien |
-| `1` | Falló al ejecutar, `scan-secrets`, `test-links` o `check-headers` encontraron problemas, `entregar` encontró un secreto, o `doctor` encontró un fallo básico |
-| `2` | Uso incorrecto del comando |
-| `3` | `acciones.json` inválido |
-| `4` | Sin IA: sin clave, sin red, sin certificado o el servidor no responde (las acciones sin IA siguen funcionando) |
+Todos salen de las constantes de `src/tareas/errores.py`: ningún comando usa un número suelto.
+El test `tests/test_codigos_salida.py` comprueba que esta tabla dice lo mismo que el código.
+
+| Código | Constante | Significado | Ejemplo |
+|---|---|---|---|
+| `0` | `SALIDA_BIEN` | Todo bien | `mochila ejecutar ordenar . --simular` |
+| `1` | `SALIDA_FALLO` | Falló al ejecutar, `scan-secrets`, `test-links` o `check-headers` encontraron problemas, `entregar` encontró un secreto, o `doctor` encontró un fallo básico | `mochila listar carpeta-que-no-existe` |
+| `2` | `SALIDA_USO` | Uso incorrecto del comando (falta un argumento, opción que no existe...) | `mochila ejecutar` |
+| `3` | `SALIDA_CONFIG` | `acciones.json` inválido: dice qué acción y qué campo fallan | `mochila --config roto.json validar` |
+| `4` | `SALIDA_SIN_IA` | Sin IA: sin clave, sin red, sin certificado o el servidor no responde (las acciones sin IA siguen funcionando) | `mochila comprobar-ia` sin clave |
+
+Para verlo: `echo $?` en bash, `echo $LASTEXITCODE` en PowerShell.

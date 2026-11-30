@@ -253,7 +253,7 @@ bórralas tú si ya no las quieres (antes, `mochila status` para no perder nada 
 Opción global: `mochila --config RUTA ORDEN` usa otro `acciones.json`. Por defecto busca
 `./acciones.json` y después `~/.config/mochila/acciones.json`.
 
-**Códigos de salida:** 0 bien · 1 fallo al ejecutar (carpeta inexistente, permiso denegado, sync pendiente, claves, enlaces rotos o cabeceras básicas que faltan...) · 2 error de uso (lo pone Typer) · 3 configuración inválida · 4 sin IA (sin clave, sin red o el servidor no responde: las acciones sin IA siguen funcionando).
+**Códigos de salida:** 0 bien · 1 fallo al ejecutar (carpeta inexistente, permiso denegado, sync pendiente, claves, enlaces rotos o cabeceras básicas que faltan...) · 2 error de uso (lo pone Typer) · 3 configuración inválida · 4 sin IA (sin clave, sin red o el servidor no responde: las acciones sin IA siguen funcionando). Están en un solo sitio, como constantes de `src/tareas/errores.py` (`SALIDA_BIEN`... `SALIDA_SIN_IA`); la tabla con un ejemplo de cada uno, en [docs/comandos.md](docs/comandos.md#10-códigos-de-salida).
 
 Hay tres ayudas, de más corta a más larga:
 

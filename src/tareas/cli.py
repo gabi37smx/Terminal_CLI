@@ -24,7 +24,8 @@ from tareas import entregar as entregar_mod
 from tareas import inventario as inventario_mod
 from tareas import pendientes as pendientes_mod
 from tareas import readme as readme_mod
-from tareas.errores import ConfigError, GitError, IANoDisponible, TareasError
+from tareas.errores import (SALIDA_BIEN, SALIDA_FALLO, SALIDA_SIN_IA, SALIDA_USO, ConfigError, GitError,
+                            IANoDisponible, TareasError)
 from tareas.inventario import tamano_legible
 from tareas.motor import Motor, sugerir
 from typer import _completion_classes, _completion_shared, rich_utils
@@ -155,14 +156,14 @@ class Mochila(typer.Typer):
             consola_err.print("[red]✘ Una ruta lleva unas comillas metidas.[/red] En Windows, una \\ justo "
                               "antes de las comillas de cierre se las come (el TAB de PowerShell la añade).")
             consola_err.print(f"Quita la \\ del final y repite:  [bold]{escape(corregida)}[/bold]")
-            raise SystemExit(2)  # 2 = uso incorrecto
+            raise SystemExit(SALIDA_USO)
         es_accion = accion_en_vez_de_comando(sys.argv[1:])
         if es_accion:
             accion, orden = es_accion
             consola_err.print(f"[red]✘ «{escape(accion)}» es una acción, no un comando:[/red] las acciones se "
                               "lanzan con [bold]ejecutar[/bold]. Prueba primero sin tocar nada:")
             consola_err.print(f"  [bold]{escape(orden)}[/bold]")
-            raise SystemExit(2)
+            raise SystemExit(SALIDA_USO)
         try:
             return super().__call__(*args, **kwargs)
         except OSError as e:
@@ -174,7 +175,7 @@ class Mochila(typer.Typer):
                 os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
             except (OSError, ValueError):
                 pass
-            raise SystemExit(0) from None
+            raise SystemExit(SALIDA_BIEN) from None
 
 
 def _salida_cerrada() -> bool:
@@ -568,7 +569,7 @@ def ayuda(
     comandos = typer.main.get_command(app).commands
     if nombre not in comandos:
         consola.print(f"[red]No existe el comando «{escape(nombre)}».[/red] Mira la lista con: mochila help")
-        raise typer.Exit(2)  # 2 = uso incorrecto, como el resto de errores de uso
+        raise typer.Exit(SALIDA_USO)  # como el resto de errores de uso
     # Pide a ese comando su propia ayuda, igual que si escribieras «mochila NOMBRE --help»
     comandos[nombre].make_context(nombre, ["--help"], parent=ctx.parent)
 
@@ -875,7 +876,7 @@ def _ejecutar_una(ctx: typer.Context, motor: Motor, nombre: str, carpeta: Option
     if accion.corte_ia is not None:  # la IA se cayó a mitad: lo hecho, hecho; el resto, sin tocar
         raise accion.corte_ia
     if any(r.estado == "error" for r in resultados):
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
 
 
 @comando(nombre="comprobar-ia")
@@ -1006,7 +1007,7 @@ def configurar_ia(
         except IANoDisponible as e:
             consola.print(f"[yellow]No responde: {escape(str(e))}[/yellow]")
             if si or not preguntar("¿Lo guardo igualmente?"):
-                raise typer.Exit(4) from None
+                raise typer.Exit(SALIDA_SIN_IA) from None
     ruta = ia.guardar_ajustes({"proveedor": "opencode", "modelo": modelo})
     consola.print(f"[green]✔ Guardado en {escape(str(ruta))}[/green]: las acciones con IA usarán {escape(modelo)}.")
 
@@ -1433,7 +1434,7 @@ def crear_almacen_cmd(ctx: typer.Context) -> None:
     else:
         _almacen_de_tu_ciclo(datos, perfil["ciclo"], fichero)
     if not _crear_almacen(ctx, asignaturas, perfil.get("ciclo")):
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
 
 
 # ---------- almacén de apuntes (git) ----------
@@ -1547,7 +1548,7 @@ def sync(
     informe = _abrir_almacen(ctx, almacen).sincronizar(asignatura, mensaje_opcion or mensaje, integrar, simular)
     _pintar_sync(informe)
     if informe.estado == "pendiente":
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
 
 
 def _pintar_sync(informe: sincronizar.InformeSync) -> None:
@@ -1594,7 +1595,7 @@ def scan_secrets(
         return
     pintar_hallazgos(hallazgos, f"Posibles secretos en {alcance}")
     consola.print(f"[red]✘ {len(hallazgos)} hallazgo(s).[/red] Quítalos, y si ya se subieron, cámbialos en el servicio.")
-    raise typer.Exit(1)
+    raise typer.Exit(SALIDA_FALLO)
 
 
 def pintar_hallazgos(hallazgos: list[escanear.Hallazgo], titulo: str) -> None:
@@ -1652,7 +1653,7 @@ def doctor(
                       "un proyecto: entra en su carpeta (cd) o dime cuál.")
         for repo in doctor_mod.proyectos_visibles(raiz.resolve()):
             consola.print(f'  mochila doctor "{escape(str(raiz.resolve() / repo))}"', soft_wrap=True)  # entera, para copiarla
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
     informe = doctor_mod.revisar(carpeta)
     tabla = Table(title=f"Revisión de {escape(str(informe.carpeta))}")
     tabla.add_column("Comprobación", overflow="fold")
@@ -1670,7 +1671,7 @@ def doctor(
                       f'mochila doctor "{escape(str(informe.carpeta / repo))}"', soft_wrap=True)
     if informe.fallan_basicas:
         consola.print(f"[red]✘ Falla lo básico: {escape(', '.join(informe.fallan_basicas))}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
     consola.print("[green]✔ Lo básico está bien.[/green]")
 
 
@@ -1807,7 +1808,7 @@ def entregar(
     if plan.bloqueado:
         consola.print("[red]✘ Hay secretos dentro: no creo el zip.[/red] Sácalos a .env (y ponlo en .gitignore) "
                       "o, si es un falso aviso, añade mochila:ignore en esa línea.")
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
     if plan.hallazgos:
         consola.print("[yellow]⚠ Revisa los avisos de arriba antes de entregar.[/yellow]")
 
@@ -2053,7 +2054,7 @@ def readme(
     consola.print(f"[green]✔ {a_escribir - len(errores)} README escritos.[/green]"
                   + (f" [red]{len(errores)} con error.[/red]" if errores else ""))
     if errores:
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
 
 
 # ---------- tu web (portfolio) ----------
@@ -2085,7 +2086,7 @@ def test_links(
                f"{informe.rotos} rotos · {informe.avisos} avisos · {informe.omitidos} omitidos")
     if informe.rotos:
         consola.print(f"[red]✘ {resumen}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
     consola.print(f"[green]✔ Sin enlaces rotos[/green] · {resumen}")
 
 
@@ -2118,5 +2119,5 @@ def check_headers(
     consola.print(f"{informe.correctas} de {len(informe.comprobaciones)} cabeceras correctas.")
     if informe.faltan_basicas:
         consola.print(f"[red]✘ Faltan cabeceras básicas: {escape(', '.join(informe.faltan_basicas))}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(SALIDA_FALLO)
     consola.print("[green]✔ Están las 4 cabeceras básicas.[/green]")
