@@ -5,7 +5,7 @@ y macOS. Aquí está la lista entera, agrupada por la versión en la que salió.
 quien usa `mochila` está en el [CHANGELOG](../CHANGELOG.md), y el porqué de cada paso, en la
 [bitácora de prompts](prompts.md).
 
-**69 PR fusionadas**, 10 issues y 8 versiones publicadas.
+**74 PR fusionadas**, 10 issues y 9 versiones publicadas.
 
 **Cómo leerlo:**
 - **Rama:** `feature/` añade algo nuevo; `arreglo/` o `fix/` corrige un fallo; `docs/` toca documentación
@@ -142,6 +142,18 @@ Un destino relativo (como el «comprimidos» de mover-zips) va dentro de la carp
 | [#77](https://github.com/gabi37smx/Terminal_CLI/pull/77) | 26-nov | `docs/historial-pr-76` | historial-pr.md: la PR 76 y la v1.3.0 |  |
 | [#78](https://github.com/gabi37smx/Terminal_CLI/pull/78) | 26-nov | `arreglo/destino-relativo` | Un destino relativo va dentro de la carpeta; mover/copiar saltan lo que ya está en su destino |  |
 | [#79](https://github.com/gabi37smx/Terminal_CLI/pull/79) | 26-nov | `release-1.3.1` | Versión 1.3.1 |  |
+
+## 1.3.2 · 30-nov-2026 (#80 a #84)
+
+Las mejoras de la corrección (9,90): códigos de salida como constantes, cli.py partido en un módulo por grupo de comandos, pruebas clave marcadas y cobertura en el CI.
+
+| PR | Fusionada | Rama | Qué cambia | Cierra |
+|---|---|---|---|---|
+| [#80](https://github.com/gabi37smx/Terminal_CLI/pull/80) | 26-nov | `docs/historial-pr-79` | historial-pr.md: las PR 78 y 79 y la v1.3.1 |  |
+| [#81](https://github.com/gabi37smx/Terminal_CLI/pull/81) | 30-nov | `arreglo/codigos-salida` | Códigos de salida como constantes en errores.py |  |
+| [#82](https://github.com/gabi37smx/Terminal_CLI/pull/82) | 30-nov | `feature/cli-por-grupos` | cli.py partido en un módulo por grupo de comandos (ADR-0008) |  |
+| [#83](https://github.com/gabi37smx/Terminal_CLI/pull/83) | 30-nov | `feature/pruebas-clave-cobertura` | Pruebas clave marcadas y cobertura en el CI |  |
+| [#84](https://github.com/gabi37smx/Terminal_CLI/pull/84) | 30-nov | `release-1.3.2` | Versión 1.3.2 |  |
 
 ## Issues
 
