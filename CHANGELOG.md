@@ -8,6 +8,14 @@ romper nada y 2.0.0 rompería algo (por ejemplo, el esquema de `acciones.json`).
 
 ## [Sin publicar]
 
+### Documentación
+
+- **Respuesta a la corrección en `docs/entrega.md`:** cada área de mejora y cada siguiente paso, con
+  la PR y el fichero que lo demuestran, y cuatro pruebas clave explicadas aserción por aserción (qué
+  asegura cada `assert` y qué cambio la pondría en rojo).
+- **Las 74 ramas de las PR vuelven a estar en GitHub**, cada una en el último commit de su PR; se
+  borraban al fusionar y el historial de ramas no se veía. Ya no se borran.
+
 ## [1.3.2] - 2026-11-30
 
 Las mejoras que propuso la corrección del profesor (nota 9,90), sin cambiar nada de lo que ve el usuario.

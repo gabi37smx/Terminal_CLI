@@ -2,7 +2,8 @@
 
 Guía para quien corrige: cada punto de la rúbrica y de las listas de la
 [Sesión 4](https://aulaenlanube.com/programacion-ia/cli/sesion-04/), con el fichero o la orden que lo
-demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov con la **1.2.1** y el 26-nov con la **1.2.2**, la **1.3.0** y la **1.3.1**, y el 30-nov con la **1.3.2** (las mejoras que propuso la corrección).
+demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov con la **1.2.1** y el 26-nov con la **1.2.2**, la **1.3.0** y la **1.3.1**, y el 30-nov con la **1.3.2** (las mejoras que propuso la corrección). Repasada el 15-dic para la
+revisión de la nota: [La corrección y qué se ha hecho](#la-corrección-990-y-qué-se-ha-hecho).
 
 - **Repo:** https://github.com/gabi37smx/Terminal_CLI (rama `main`)
 - **Comando:** `mochila` (el paquete Python es `tareas`, y `tareas` también funciona como comando:
@@ -13,6 +14,22 @@ demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov
 - **Qué le pedí a la IA y qué le corregí:** [prompts.md](prompts.md).
 - **Estado y lo que falta:** [punto_actual.md](../punto_actual.md).
 
+## La corrección (9,90) y qué se ha hecho
+
+La corrección del 30-nov (modelo del centro 9,80 y Claude Opus 10) dejaba tres áreas de mejora, tres
+siguientes pasos y una décima perdida en «Instalación, documentación y proceso». Cada punto, con lo que
+se hizo y dónde comprobarlo:
+
+| La corrección decía | Qué se ha hecho | Dónde se comprueba |
+|---|---|---|
+| **Diseño:** `cli.py` tiene 2122 líneas y mezcla muchos comandos; partirlo en sub-apps de Typer (`app.add_typer`) por grupo | `cli.py` se queda en el arranque y la ayuda (376 líneas) y los comandos van en `src/tareas/comandos/`, un módulo por grupo (el mayor, 494 líneas), unidos con `app.add_typer`. Ningún comando cambia de nombre y la ayuda de los 22 sale idéntica (comparada con `diff`) | PR [#82](https://github.com/gabi37smx/Terminal_CLI/pull/82), [ADR-0008](adr/0008-cli-por-grupos.md) y [tests/test_estructura.py](../tests/test_estructura.py), que falla si un fichero de la interfaz pasa de 600 líneas |
+| **Pruebas:** con unos 476 tests es difícil saber cuáles son los esenciales; marcarlos con `@pytest.mark` y documentar qué garantiza cada grupo | Cinco marcas, una por garantía (`simular`, `config_rota`, `sin_ia`, `sin_perdidas`, `sin_traza`), y `clave` para todas: `uv run pytest -m clave` (63 pruebas, unos 10 s). `--strict-markers` no deja escribir mal una marca | PR [#83](https://github.com/gabi37smx/Terminal_CLI/pull/83), [pyproject.toml](../pyproject.toml) y [README · Pruebas clave](../README.md#pruebas-clave-qué-garantiza-cada-grupo) |
+| **Robustez:** los códigos de salida 1 a 4 están repartidos por el código; constantes en `errores.py` y la tabla en `docs/comandos.md` | `SALIDA_BIEN`, `SALIDA_FALLO`, `SALIDA_USO`, `SALIDA_CONFIG` y `SALIDA_SIN_IA` en `errores.py`; ningún comando usa ya un número suelto. La tabla lleva la constante y una orden de ejemplo de cada código, y una prueba comprueba que tabla y código dicen lo mismo | PR [#81](https://github.com/gabi37smx/Terminal_CLI/pull/81), [errores.py](../src/tareas/errores.py), [comandos.md · Códigos de salida](comandos.md#10-códigos-de-salida) y [tests/test_codigos_salida.py](../tests/test_codigos_salida.py) |
+| **Siguiente paso:** medir la cobertura con pytest-cov en el CI y publicarla en el README | GitHub Actions la mide en cada push en los tres sistemas, deja la tabla en el resumen de la ejecución y falla si baja del 90 %. En el README: **93 %** | [pruebas.yml](../.github/workflows/pruebas.yml), [README · Cobertura](../README.md#cobertura) |
+| **Siguiente paso:** preparar la explicación de 3 o 4 tests clave (simular = real, JSON roto, IA sin clave) | Esas tres y una cuarta (nunca se pisa un fichero), aserción por aserción: qué asegura cada `assert` y qué cambio la pondría en rojo | [Cuatro pruebas clave, aserción por aserción](#cuatro-pruebas-clave-aserción-por-aserción) |
+| **Siguiente paso:** refactorizar `cli.py` sin cambiar el comportamiento, con los tests como red | Las 723 pruebas que había pasaron sin tocar ninguna después de partirlo | ADR-0008, «Consecuencias» |
+| **Proceso (0,90 de 1):** el script del centro vio *PRs=0 y ramas=1* porque las ramas se borraban al fusionar | Las 74 PR se hicieron cada una en su rama y siguen en GitHub, cerradas y fusionadas. **Las 74 ramas se han vuelto a publicar** (15-dic) en el último commit de cada PR, sin cambiar nada: ahora el repo tiene 75 ramas (`feature/…`, `arreglo/…`, `docs/…`, `release-…`). A partir de ahora no se borran al fusionar | [Ramas](https://github.com/gabi37smx/Terminal_CLI/branches/all), [PR cerradas](https://github.com/gabi37smx/Terminal_CLI/pulls?q=is%3Apr+is%3Aclosed) y [historial-pr.md](historial-pr.md) |
+
 ## Requisitos mínimos
 
 | Mínimo | Dónde se ve |
@@ -20,7 +37,7 @@ demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov
 | Se instala siguiendo el README y `--help` funciona | [README · En una orden](../README.md#en-una-orden-si-ya-tienes-uv): `uv tool install git+https://github.com/gabi37smx/Terminal_CLI@v1.3.2` y `mochila --help`. Con el instalador: `bash instalar.sh` o `instalar.cmd`. Probado en un Ubuntu recién instalado (issues #17-#22) y en una VM con Windows 11 limpia (#53). |
 | Al menos 3 acciones propias en `acciones.json` | [acciones.json](../acciones.json) tiene **10** (una de ellas, `repasar-carpeta`, combina cuatro); `mochila validar` → 10 válidas; `mochila acciones` las lista. |
 | Ningún secreto en el repo ni en su historial | `.env` en [.gitignore](../.gitignore) desde el primer commit con código; solo se sube [.env.example](../.env.example) con los nombres. `mochila scan-secrets --historial` sale limpio. Hook antes de cada commit (`mochila instalar-hook`). |
-| Historial git real (mínimo 10 commits) | Más de 190 commits y más de 60 PR, cada una en su rama: `git log --oneline` y [historial-pr.md](historial-pr.md). |
+| Historial git real (mínimo 10 commits) | 250 commits y 74 PR fusionadas, cada una en su rama (las 74 ramas siguen en GitHub): `git log --oneline` y [historial-pr.md](historial-pr.md). |
 
 ## Rúbrica
 
@@ -69,14 +86,16 @@ demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov
 
 - Excepciones propias en [src/tareas/errores.py](../src/tareas/errores.py): `TareasError`, `ConfigError`,
   `AccionNoValida`, `GitError` e `IANoDisponible`.
-- Códigos de salida: 0 bien · 1 acción que no existe o fallo de una acción · 2 uso incorrecto (opción que
-  no existe, en español) · 3 `acciones.json` mal (con la línea, sin traza) · 4 IA no disponible.
+- Códigos de salida, como constantes de `errores.py` (1.3.2): 0 `SALIDA_BIEN` · 1 `SALIDA_FALLO` (acción que
+  no existe o fallo de una acción) · 2 `SALIDA_USO` (opción que no existe, en español) · 3 `SALIDA_CONFIG`
+  (`acciones.json` mal, con la línea, sin traza) · 4 `SALIDA_SIN_IA`. La tabla con un ejemplo de cada uno, en
+  [comandos.md](comandos.md#10-códigos-de-salida), y `tests/test_codigos_salida.py` comprueba que coinciden.
 - Ningún error previsible enseña un `Traceback`: entrada «Repaso de los errores amables» (13-nov) en
   [prompts.md](prompts.md), con 26 errores provocados.
 
 ### Pruebas y calidad (15)
 
-- `uv run pytest` → **675 pruebas que pasan** (y 1 que se salta según el sistema: hay pruebas solo de Windows o que necesitan permisos). Las de la Sesión 4 están en
+- `uv run pytest` → **726 pruebas que pasan** (15-dic, 1.3.2; y 1 que se salta según el sistema: hay pruebas solo de Windows o que necesitan permisos). Las de la Sesión 4 están en
   [conftest.py](../tests/conftest.py), [test_config.py](../tests/test_config.py),
   [test_acciones.py](../tests/test_acciones.py), [test_ia.py](../tests/test_ia.py) y
   [test_cli.py](../tests/test_cli.py) (códigos 0 a 4 con `CliRunner`: `test_codigo_0_…` a `test_codigo_4_…`).
@@ -140,3 +159,56 @@ demuestra. Revisada el 24-nov-2026, con la versión **1.2.0**, al día el 25-nov
 | Qué comprueba una prueba y qué cambio la pondría en rojo | `test_simular_no_toca_nada_ni_crea_carpetas` en [test_acciones.py](../tests/test_acciones.py): quitar el `if not simular:` de `Mover.aplicar` |
 | Por qué un proveedor falso en las pruebas | Las pruebas no pueden depender de la red ni gastar llamadas, y tienen que dar siempre lo mismo: `ProveedorFalso` en [conftest.py](../tests/conftest.py) |
 | Qué corregí del trabajo del agente | [prompts.md](prompts.md): cada entrada tiene «Qué corregí» y «Qué aprendí» |
+
+## Cuatro pruebas clave, aserción por aserción
+
+Lo que la corrección no podía comprobar por escrito: que sé qué asegura cada `assert` y qué cambio en el
+código lo pondría en rojo. Todas trabajan en `tmp_path` (nunca en carpetas reales) y se lanzan con
+`uv run pytest -m clave`.
+
+### 1. Simular = real · `test_lo_que_simula_es_lo_que_hace`
+
+[tests/test_simular_igual_que_real.py](../tests/test_simular_igual_que_real.py), marca `simular`. Se
+repite para los seis tipos sin IA (`mover`, `copiar`, `renombrar`, `borrar`, `convertir`, `ordenar`):
+prepara dos carpetas iguales, ejecuta la misma acción en una con `simular=True` y en la otra de verdad.
+
+| Aserción | Qué asegura | Qué cambio la pone en rojo |
+|---|---|---|
+| `assert simulado` | Que la acción ha elegido algún fichero; si no, la prueba pasaría sin probar nada | Un filtro que no coge nada en `CASOS` |
+| `arbol(base_sim) == antes` | `--simular` no crea, mueve ni borra nada | Quitar el `if not simular:` de `Mover.aplicar` |
+| `estado in ("simulado", "saltado")` en lo simulado | La simulación nunca dice «hecho» | Devolver `"hecho"` también al simular (además, una `assert` de `acciones.py` lo impide) |
+| `estado in ("hecho", "saltado")` en lo real | De verdad no hay ningún error | Un fallo al copiar o mover que devuelva `"error"` |
+| `resumen(simulado) == resumen(real)` | Mismos ficheros, mismos destinos y mismos saltados: lo que enseña la tabla de `--simular` es lo que pasa | Calcular el destino de forma distinta al simular (por ejemplo, sin el «(1)» de las colisiones) |
+| `r.destino.is_file()` | Cada fichero está donde dijo la simulación | Que la acción real escriba en otra carpeta |
+| `imagen.format == "WEBP"` / `read_bytes() == …` | El fichero de destino está entero: es un WebP de verdad o el mismo contenido que el original | Copiar un fichero vacío o cortado |
+| `r.origen.exists() != mueve` | Lo que mueve, renombra o borra ya no está; lo que copia o convierte sigue en su sitio | Que `copiar` borre el original, o que `mover` lo deje |
+
+### 2. JSON roto · `test_json_roto_dice_linea_y_columna`
+
+[tests/test_config.py](../tests/test_config.py), marca `config_rota`. Carga un `acciones.json` con una
+coma de más (`{"version": 1, "acciones": [],}`).
+
+| Aserción | Qué asegura | Qué cambio la pone en rojo |
+|---|---|---|
+| `pytest.raises(ConfigError, match=r"línea \d+, columna \d+")` | Un JSON roto no sale como `json.JSONDecodeError` con traza, sino como nuestra `ConfigError` (código 3), y el mensaje dice dónde está el fallo | Quitar el `try/except json.JSONDecodeError` de `config.cargar`, o no poner `e.lineno` y `e.colno` en el mensaje |
+
+### 3. IA sin clave · `test_codigo_4_ia_sin_clave_y_las_demas_siguen`
+
+[tests/test_cli.py](../tests/test_cli.py), marca `sin_ia`. Ejecuta `resumir-tema` con `CliRunner` sin
+`CENTRO_IA_*` (la fixture `aislado` las borra), como haría un usuario que no ha configurado la IA.
+
+| Aserción | Qué asegura | Qué cambio la pone en rojo |
+|---|---|---|
+| `r.exit_code == 4` | Sin IA sale con `SALIDA_SIN_IA`, distinto de un JSON mal (3) o un uso incorrecto (2) | Darle a `IANoDisponible` otro `codigo_salida` en `errores.py`, o que no herede de `TareasError` y no se capture |
+| `"Las acciones sin IA siguen funcionando" in salida` | El mensaje dice qué pasa y que lo demás sí funciona | Cambiar o quitar ese texto del mensaje |
+| `"Traceback" not in salida` | Ningún error previsible enseña una traza de Python | Quitar el decorador `@controlar_errores` del comando `ejecutar` (`comandos/ficheros.py`) |
+
+### 4. Nunca se pierde un fichero · `test_nunca_sobrescribe`
+
+[tests/test_acciones.py](../tests/test_acciones.py), marca `sin_perdidas`. En la carpeta de destino ya
+hay un `factura.pdf` distinto del que se va a mover.
+
+| Aserción | Qué asegura | Qué cambio la pone en rojo |
+|---|---|---|
+| `factura.pdf` sigue diciendo «la factura que ya tenía» | El fichero que ya estaba no se pisa | En `Mover.aplicar`, mover a `carpeta / fichero.name` en vez de a `destino_libre(...)` |
+| `factura (1).pdf` tiene el contenido del que se movió | El que llega no se pierde: se guarda con «(1)» | No crear el nombre libre, o perder el contenido al moverlo |

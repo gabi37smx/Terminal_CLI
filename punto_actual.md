@@ -1,13 +1,13 @@
 # Punto actual del proyecto
 
-**Fecha:** 2026-11-30 · **Versión publicada:** 1.3.2 (`v1.3.2`) · **Entrega:** 27-nov-2026, corregida el 30-nov
+**Fecha:** 2026-12-15 · **Versión publicada:** 1.3.2 (`v1.3.2`) · **Entrega:** 27-nov-2026, corregida el 30-nov
 con un **9,90**; la 1.3.2 trae las mejoras que propuso la corrección (ver más abajo).
 **Proyecto:** comando `mochila` (también `tareas`), paquete `tareas`, carpeta `Terminal_CLI`.
 **Repo:** https://github.com/gabi37smx/Terminal_CLI · **Para quien corrige:** [docs/entrega.md](docs/entrega.md)
 (cada punto de la rúbrica con el fichero o la orden que lo demuestra).
 **Pruebas:** `uv run pytest -q` → **726 passed, 1 skipped** (30-nov, 1.3.2), cobertura del 93 %, y en verde en GitHub Actions
 con Ubuntu, Windows y macOS.
-**Historial:** más de 190 commits y 60 PR; todas, por versión y con sus issues, en
+**Historial:** 250 commits y 74 PR, cada una en su rama (las 74 ramas siguen en GitHub desde el 15-dic); todas, por versión y con sus issues, en
 [docs/historial-pr.md](docs/historial-pr.md). Qué trae cada versión: [CHANGELOG.md](CHANGELOG.md).
 
 > El comando se llamó `tareas` en la spec v0, después `dam` y desde el 15-nov `mochila`
@@ -116,8 +116,12 @@ Idea mía: que, como `adduser` en Linux, al instalar pregunte qué estudias, par
   probada (#81); `cli.py` (2122 líneas) partido en `src/tareas/comandos/`, un módulo por grupo, sin
   cambiar ningún comando (#82, ADR-0008); cinco marcas de pruebas clave (`uv run pytest -m clave`) y
   cobertura en GitHub Actions con mínimo del 90 % (#83).
-- [ ] Ensayar la exposición: explicar las aserciones de las pruebas clave (simular = real, JSON roto,
-  IA sin clave) y la demo (dónde está cada respuesta: final de [docs/entrega.md](docs/entrega.md)).
+- [x] **Respuesta a la corrección (15-dic):** en [docs/entrega.md](docs/entrega.md), cada pega de la
+  corrección con lo que se hizo y dónde se ve, y cuatro pruebas clave explicadas aserción por aserción
+  (simular = real, JSON roto, IA sin clave y nunca sobrescribe). Las 74 ramas de las PR, que se borraban
+  al fusionar, se han vuelto a publicar en GitHub: el script del centro veía «ramas=1».
+- [ ] Ensayar la explicación de esas cuatro pruebas y la demo (dónde está cada respuesta: final de
+  [docs/entrega.md](docs/entrega.md)).
 
 Lo que faltaba en las versiones antiguas de este fichero (clase, release 1.0 y 1.1, `[COMPLETAR]` de
 las sesiones 1 a 3) ya está hecho: se puede ver con `git log -p punto_actual.md`.
